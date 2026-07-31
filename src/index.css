@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+@custom-variant hover (&:hover);
+
+html,
+body,
+#root {
+    width: 100%;
+    min-height: 100%;
+    margin: 0;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    @apply min-h-screen overflow-x-hidden text-white;
+
+    background: linear-gradient(
+        to bottom,
+        #05090b 0%,
+        #0b0d13 55%,
+        #181a1e 100%
+    );
+}
