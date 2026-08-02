@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Plus, Info } from "lucide-react";
 import { useNavigate } from "react-router";
 
-export default function CardButtons({ cardId }) {
+export default function CardButtons({ cardId, type }) {
     const navigate = useNavigate();
 
     return (
@@ -17,7 +17,7 @@ export default function CardButtons({ cardId }) {
             </button>
 
             <button onClick={() => {
-                navigate(`${cardId}`)
+                navigate(`${type}/${cardId}`)
             }}
                 onMouseDown={(e) => {
                     e.preventDefault();

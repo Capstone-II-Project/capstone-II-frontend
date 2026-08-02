@@ -110,6 +110,7 @@ export default function AvatarDropdown({ open, onClose }) {
                                 className="flex items-center gap-1.5 hover:bg-gray-500 rounded-md p-1"
                                 onClick={() => {
                                     logout();
+                                    navigate('/');
                                 }}
                             >
                                 <LogOut className="h-6 w-6" />
