@@ -126,12 +126,29 @@ export default function MovieCarousel({ endpoint, type, title, customPath, tvCus
                         }
                     })
 
-                    combined.push(...beforeCombining1, ...beforeCombining2);
+                    // combined.push(...beforeCombining1, ...beforeCombining2);
 
+                    combined.push(...beforeCombining1, ...beforeCombining2);
                 } else {
-                    combined.push(...data1.results, ...data2.results);
+                    const beforeCombining1 = data1.results.map((singlMovie) => {
+                        return {
+                            ...singlMovie,
+                            media_type: type
+                        }
+                    })
+
+                    const beforeCombining2 = data2.results.map((singlMovie) => {
+                        return {
+                            ...singlMovie,
+                            media_type: type
+                        }
+                    })
+
+                    combined.push(...beforeCombining1, ...beforeCombining2);
+                   //  combined.push(...data1.results, ...data2.results);
                 }
 
+                
                 const sliced = combined.slice(0, 36);
 
                 let i = 0;

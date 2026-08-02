@@ -2,6 +2,8 @@ import { useState, useEffect } from "react";
 import { Menu, Search, Bookmark, X } from "lucide-react";
 import { NavLink, useNavigate } from "react-router";
 
+import { useAuth } from "../context/AuthContext";
+
 import hboLogo from "../assets/Hbo_logo.png";
 import SideBar from "./SideBar";
 import AvatarDropdown from "./AvatarDropdown";
@@ -9,8 +11,15 @@ import AvatarDropdown from "./AvatarDropdown";
 export default function Navbar() {
     const [flipped, setFlipped] = useState(false);
     const [haScrolled, setHasScrolled] = useState(false);
+    const [drowpDownOpen, setDropDownOpen] = useState(false);
 
+    const { user, isLoggedIn, authLoading } = useAuth();
     const navigate = useNavigate();
+
+    // avatarUrl comes back as a path relative to the backend's static folder
+    // (e.g. "/avatars/x.jpg"), not the frontend - VITE_API_URL points at
+    // .../api, so strip that off to get the backend's actual origin.
+    const backendOrigin = import.meta.env.VITE_API_URL.replace(/\/api\/?$/, "");
 
     const flippingHandler = () => {
         setFlipped((prevFlipped) => !prevFlipped);
@@ -55,9 +64,30 @@ export default function Navbar() {
                         </button>
 
 
-                        <div className="relative h-8 w-8 rounded-full overflow-hidden border-2 border-white/70 shadow-cyan-950 shadow-xl bg-amber-400 -mt-2">
-                            <div className="absolute top-1 left-[50%] h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-white/90"></div>
-                            <div className="absolute bottom-0 left-[50%] h-4 w-6 -translate-x-1/2 rounded-t-full bg-white/90"></div>
+                        <div
+                           className="relative"
+                           onMouseEnter={() => setDropDownOpen(true)}
+                           onMouseLeave={() => setDropDownOpen(false)}
+                        >
+                            <div className={`relative h-8 w-8 rounded-full overflow-hidden border-2 border-white/70 shadow-cyan-950 shadow-xl -mt-2 ${isLoggedIn && user?.avatarUrl ? "" : "bg-amber-400"
+                                }`}>
+                                {
+                                    isLoggedIn && user?.avatarUrl ? (
+                                        <img
+                                            src={`${backendOrigin}${user.avatarUrl}`}
+                                            alt={user.username}
+                                            className="h-full w-full object-cover"
+                                        />
+                                    ) : (
+                                        <>
+                                            <div className="absolute top-1 left-[50%] h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-white/90"></div>
+                                            <div className="absolute bottom-0 left-[50%] h-4 w-6 -translate-x-1/2 rounded-t-full bg-white/90"></div>
+                                        </>
+                                    )
+                                }
+                            </div>
+
+                            <AvatarDropdown open={drowpDownOpen} onClose={() => setDropDownOpen(false)} />
                         </div>
 
                     </div>

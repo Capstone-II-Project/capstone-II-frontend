@@ -1,7 +1,10 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
+import { AlertCircle } from "lucide-react";
 
 import { useAuth } from "../context/AuthContext";
+
+import AvatarDiv from "../components/AvatarDiv";
 
 const USERNAME_MIN_LENGTH = 3;
 const USERNAME_MAX_LENGTH = 20;
@@ -69,7 +72,6 @@ export default function Signup() {
         username: "",
         email: "",
         password: "",
-        avatarId: 1
     })
 
     const [errorMessages, setErrorMessages] = useState({
@@ -84,6 +86,8 @@ export default function Signup() {
     const [loading, setLoading] = useState(false);
 
     const [specifiedErrors, setSpecifiedErrors] = useState({ username: "", email: "" });
+    const [chosen, setChosen] = useState(1);
+    const [avatarOpen, setAvatarOpen] = useState(false);
 
     const navigate = useNavigate();
     const { setUser } = useAuth();
@@ -166,7 +170,8 @@ export default function Signup() {
         const formDataObj = {
             username: formData.username.trim(),
             email: formData.email.toLowerCase().trim(),
-            password: formData.password
+            password: formData.password,
+            avatarId: chosen
         }
 
         const apiUrl = import.meta.env.VITE_API_URL
@@ -175,7 +180,6 @@ export default function Signup() {
         try {
             const response = await fetch(`${apiUrl}/auth/register`, {
                 method: "POST",
-                credentials: "include",
                 headers: {
                     "Content-Type": "application/json"
                 },
@@ -199,6 +203,8 @@ export default function Signup() {
             }
 
             const data = await response.json();
+            localStorage.setItem("token", data.token);
+
             setUser(data.user);
 
             setCreationSuccess("User was registered successfully");
@@ -224,74 +230,135 @@ export default function Signup() {
 
 
     return (
+        <div className="flex min-h-screen items-center justify-center px-4 py-24">
+            <div className="w-full max-w-xl">
+                <h1 className="text-center text-4xl font-extrabold text-white sm:text-5xl">Sign Up</h1>
+                <p className="mt-3 text-center text-gray-400">Create an account to start watching.</p>
 
-        <form onSubmit={handleSubmit}>
-            <h1>Sign Up</h1>
+                <form onSubmit={handleSubmit} className="mt-8 rounded-md bg-neutral-800/70 p-8">
+                    {loading && <p className="mb-4 text-sm text-slate-400">Submitting the form...</p>}
 
-            {loading && <p className="text-sm text-slate-500">Submitting the form...</p>}
-            {creationFail && <p className="text-sm text-red-500">{creationFail}</p>}
-            {creationSuccess && <p className="text-sm text-emerald-600">{creationSuccess}</p>}
+                    {creationFail && (
+                        <p className="mb-4 flex items-center gap-1.5 text-sm font-semibold text-red-500">
+                            <AlertCircle className="h-4 w-4" />
+                            {creationFail}
+                        </p>
+                    )}
 
-            <div>
-                <label htmlFor="usernameInput">Username</label>
-                <input
-                    type="text"
-                    value={formData.username}
-                    name="username"
-                    id="usernameInput"
-                    minLength={USERNAME_MIN_LENGTH}
-                    maxLength={USERNAME_MAX_LENGTH}
-                    onChange={(e) => {
-                        handleChange(e, "username");
-                    }}
-                    onBlur={handleBlur}
-                />
+                    {creationSuccess && <p className="mb-4 text-sm font-semibold text-emerald-500">{creationSuccess}</p>}
 
-                <p>{errorMessages.username}</p>
-                {specifiedErrors.username && <p className="text-sm text-red-500">{specifiedErrors.username}</p>}
+                    <div className="mb-5">
+                        <label htmlFor="usernameInput" className="mb-2 block font-bold text-white">Username</label>
+                        <input
+                            type="text"
+                            value={formData.username}
+                            name="username"
+                            id="usernameInput"
+                            minLength={USERNAME_MIN_LENGTH}
+                            maxLength={USERNAME_MAX_LENGTH}
+                            onChange={(e) => {
+                                handleChange(e, "username");
+                            }}
+                            onBlur={handleBlur}
+                            className={`w-full rounded border bg-black/40 px-4 py-3 text-white transition-colors focus:outline-none focus:border-white ${(errorMessages.username || specifiedErrors.username) ? "border-red-500" : "border-gray-600"
+                                }`}
+                        />
+
+                        {errorMessages.username && (
+                            <p className="mt-2 flex items-center gap-1.5 text-sm font-semibold text-red-500">
+                                <AlertCircle className="h-4 w-4" />
+                                {errorMessages.username}
+                            </p>
+                        )}
+                        {specifiedErrors.username && (
+                            <p className="mt-2 flex items-center gap-1.5 text-sm font-semibold text-red-500">
+                                <AlertCircle className="h-4 w-4" />
+                                {specifiedErrors.username}
+                            </p>
+                        )}
+                    </div>
+
+                    <div className="mb-5">
+                        <label htmlFor="emailInput" className="mb-2 block font-bold text-white">Email</label>
+                        <input
+                            type="email"
+                            value={formData.email}
+                            name="email"
+                            id="emailInput"
+                            onChange={(e) => {
+                                handleChange(e, "email");
+                            }}
+                            onBlur={handleBlur}
+                            className={`w-full rounded border bg-black/40 px-4 py-3 text-white transition-colors focus:outline-none focus:border-white ${(errorMessages.email || specifiedErrors.email) ? "border-red-500" : "border-gray-600"
+                                }`}
+                        />
+
+                        {errorMessages.email && (
+                            <p className="mt-2 flex items-center gap-1.5 text-sm font-semibold text-red-500">
+                                <AlertCircle className="h-4 w-4" />
+                                {errorMessages.email}
+                            </p>
+                        )}
+                        {specifiedErrors.email && (
+                            <p className="mt-2 flex items-center gap-1.5 text-sm font-semibold text-red-500">
+                                <AlertCircle className="h-4 w-4" />
+                                {specifiedErrors.email}
+                            </p>
+                        )}
+                    </div>
+
+                    <div className="mb-6">
+                        <label htmlFor="passwordInput" className="mb-2 block font-bold text-white">Password</label>
+                        <input
+                            type="password"
+                            value={formData.password}
+                            name="password"
+                            id="passwordInput"
+                            maxLength={PASSWORD_MAX_LENGTH}
+                            minLength={PASSWORD_MIN_LENGTH}
+                            onChange={(e) => {
+                                handleChange(e, "password");
+                            }}
+                            onBlur={handleBlur}
+                            className={`w-full rounded border bg-black/40 px-4 py-3 text-white transition-colors focus:outline-none focus:border-white ${errorMessages.password ? "border-red-500" : "border-gray-600"
+                                }`}
+                        />
+
+                        {errorMessages.password && (
+                            <p className="mt-2 flex items-center gap-1.5 text-sm font-semibold text-red-500">
+                                <AlertCircle className="h-4 w-4" />
+                                {errorMessages.password}
+                            </p>
+                        )}
+                    </div>
+
+                    <div className="mb-6">
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setAvatarOpen(true);
+                            }}
+                            className="rounded border border-gray-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:border-white"
+                        >
+                            Pick an Avatar
+                        </button>
+
+                        {avatarOpen && (
+                            <div className="mt-3">
+                                <AvatarDiv chosen={chosen} setChosen={setChosen} setAvatarOpen={setAvatarOpen} />
+                            </div>
+                        )}
+                    </div>
+
+                    <button
+                        type="submit"
+                        disabled={loading || Object.values(specifiedErrors).some((singlSpecErr) => singlSpecErr !== "") || Object.values(errorMessages).some((singlError) => singlError !== "")}
+                        className="w-full rounded bg-gray-200 py-3 font-bold text-black transition-colors hover:bg-white disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                        Sign Up
+                    </button>
+                </form>
             </div>
-
-
-            <div>
-                <label htmlFor="emailInput">Email</label>
-                <input
-                    type="email"
-                    value={formData.email}
-                    name="email"
-                    id="emailInput"
-                    onChange={(e) => {
-                        handleChange(e, "email");
-                    }}
-                    onBlur={handleBlur}
-                />
-
-                <p>{errorMessages.email}</p>
-                {specifiedErrors.email && <p className="text-sm text-red-500">{specifiedErrors.email}</p>}
-            </div>
-
-            <div>
-                <label htmlFor="passwordInput">Password</label>
-                <input
-                    type="password"
-                    value={formData.password}
-                    name="password"
-                    id="passwordInput"
-                    maxLength={PASSWORD_MAX_LENGTH}
-                    minLength={PASSWORD_MIN_LENGTH}
-                    onChange={(e) => {
-                        handleChange(e, "password");
-                    }}
-                    onBlur={handleBlur}
-                />
-
-                <p>{errorMessages.password}</p>
-            </div>
-
-            <button 
-                type="submit"
-                disabled={loading || Object.values(specifiedErrors).some((singlSpecErr) => singlSpecErr !== "")  || Object.values(errorMessages).some((singlError) => singlError !== "")}   
-            >Sign Up</button>
-        </form>
+        </div>
     )
-
 }

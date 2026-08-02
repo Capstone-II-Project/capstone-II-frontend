@@ -13,15 +13,28 @@ export default function AuthProvider({ children }) {
 
     useEffect(() => {
         const checkLoggedInUser = async () => {
+            const token = localStorage.getItem("token");
+
+            if (!token) {
+                setUser(null);
+                setAuthLoading(false);
+                return;
+            }
+
             try {
                 const response = await fetch(
                     `${import.meta.env.VITE_API_URL}/auth/me`,
                     {
-                        credentials: "include"
+                        headers: {
+                            Authorization: `Bearer ${token}`
+                        }
                     }
                 );
 
                 if (!response.ok) {
+                    // Token is missing/expired/invalid as far as the backend is
+                    // concerned - drop the stale one so we don't keep retrying it.
+                    localStorage.removeItem("token");
                     setUser(null);
                     return;
                 }
@@ -40,13 +53,19 @@ export default function AuthProvider({ children }) {
         checkLoggedInUser();
     }, []);
 
+    const logout = () => {
+        localStorage.removeItem("token");
+        setUser(null);
+    };
+
     return (
         <AuthContext.Provider
             value={{
                 user,
                 setUser,
                 authLoading,
-                isLoggedIn: Boolean(user)
+                isLoggedIn: Boolean(user),
+                logout
             }}
         >
             {children}
