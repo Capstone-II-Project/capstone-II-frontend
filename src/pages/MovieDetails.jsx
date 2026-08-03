@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
 import { useParams } from "react-router";
-import { Plus, Play, FileArchive } from "lucide-react";
+import { Plus, Play, FileArchive, Check } from "lucide-react";
 
 import MovieCard from "../components/MovieCard";
+import { useFavorites } from "../context/FavoritesContext";
 
 export default function MovieDetails({ type }) {
     const [mainMovie, setMainMovie] = useState(null);
@@ -15,6 +16,7 @@ export default function MovieDetails({ type }) {
     const RECOMMENDED_COUNT = 30;
 
     const { id } = useParams();
+    const { favorites, addFavorite, removeFavorite } = useFavorites();
 
     useEffect(() => {
         const mainMovieFetcher = async () => {
@@ -154,9 +156,9 @@ export default function MovieDetails({ type }) {
                         let index = 0;
                         const newCollection = [...data1.results, ...data2.results];
 
-                        while(combined.length !== RECOMMENDED_COUNT && index < newCollection.length) {
-                            
-                            if(!idArray.includes(newCollection[index].id) && mainMovie.id !== newCollection[index].id) {
+                        while (combined.length !== RECOMMENDED_COUNT && index < newCollection.length) {
+
+                            if (!idArray.includes(newCollection[index].id) && mainMovie.id !== newCollection[index].id) {
                                 combined.push(newCollection[index]);
                             }
 
@@ -183,7 +185,7 @@ export default function MovieDetails({ type }) {
 
             } catch (err) {
                 setErrMessage(err.message)
-            
+
             } finally {
                 setRecommendedLoading(false);
             }
@@ -214,6 +216,11 @@ export default function MovieDetails({ type }) {
 
         durationString = `${runtimeHours}h ${runtimeMinutes}m`;
     }
+
+
+    const favored = favorites.some((fav) => {
+        return fav.movieApiId === mainMovie.id && fav.mediaType === type;
+    })
 
     return (
         <div>
@@ -253,13 +260,33 @@ export default function MovieDetails({ type }) {
                                     Watch Now
                                 </button>
 
-                                <button
-                                    type="button"
-                                    className="flex items-center gap-x-2 rounded bg-white/20 px-6 py-3 font-bold text-white hover:bg-white/30 transition-colors"
-                                >
-                                    <Plus className="h-5 w-5" />
-                                    My List
-                                </button>
+                                {
+                                    !favored ? (
+
+                                        <button
+                                            type="button"
+                                            className="flex items-center gap-x-2 rounded bg-white/20 px-6 py-3 font-bold text-white hover:bg-white/30 transition-colors"
+                                            onClick={() => {
+                                                addFavorite(mainMovie.id, type)
+                                            }}
+                                        >
+                                            <Plus className="h-5 w-5" />
+                                            My List
+                                        </button>
+
+                                    ) : (
+                                        <button
+                                            type="button"
+                                            className="flex items-center gap-x-2 rounded bg-white/20 px-6 py-3 font-bold text-white hover:bg-white/30 transition-colors"
+                                            onClick={() => {
+                                                removeFavorite(mainMovie.id, type)
+                                            }}
+                                        >
+                                            <Check className="h-5 w-5" />
+                                            <span>Remove from the List</span>
+                                        </button>
+                                    )
+                                }
                             </div>
 
                             <p className="text-gray-300">{mainMovie.overview}</p>
@@ -308,13 +335,33 @@ export default function MovieDetails({ type }) {
                                     Watch Now
                                 </button>
 
-                                <button
-                                    type="button"
-                                    className="flex items-center gap-x-2 rounded bg-white/20 px-6 py-3 font-bold text-white hover:bg-white/30 transition-colors"
-                                >
-                                    <Plus className="h-5 w-5" />
-                                    My List
-                                </button>
+                                {
+                                    !favored ? (
+
+                                        <button
+                                            type="button"
+                                            className="flex items-center gap-x-2 rounded bg-white/20 px-6 py-3 font-bold text-white hover:bg-white/30 transition-colors"
+                                            onClick={() => {
+                                                addFavorite(mainMovie.id, type)
+                                            }}
+                                        >
+                                            <Plus className="h-5 w-5" />
+                                            My List
+                                        </button>
+
+                                    ) : (
+                                        <button
+                                            type="button"
+                                            className="flex items-center gap-x-2 rounded bg-white/20 px-6 py-3 font-bold text-white hover:bg-white/30 transition-colors"
+                                            onClick={() => {
+                                                removeFavorite(mainMovie.id, type)
+                                            }}
+                                        >
+                                            <Check className="h-5 w-5" />
+                                            <span>Remove from the List</span>
+                                        </button>
+                                    )
+                                }
                             </div>
 
                             <p className="text-gray-300">{mainMovie.overview}</p>

@@ -1,11 +1,18 @@
 import { useEffect, useState } from "react"
-import { Play, Plus } from "lucide-react"
-import { useFetcher } from "react-router";
+import { Play, Plus, Check} from "lucide-react"
+import { useNavigate } from "react-router";
+
+import { useFavorites } from "../context/FavoritesContext";
+import { useAuth } from "../context/AuthContext";
 
 export default function HeaderCollection({ movie, isActive }) {
     const moviePoster = `https://image.tmdb.org/t/p/original/${movie.backdrop_path}`;
     const [seasons, setSeasons] = useState(null);
 
+    const navigate = useNavigate();
+
+    const { addFavorite, removeFavorite, favorites } = useFavorites();
+    const { isLoggedIn } = useAuth();
 
     useEffect(() => {
         const key = import.meta.env.VITE_TMDB_KEY;
@@ -25,6 +32,11 @@ export default function HeaderCollection({ movie, isActive }) {
 
         fetchingFun();
     }, [movie.id])
+
+
+    const favored = favorites.some((fav) => {
+        return fav.movieApiId === movie.id && fav.mediaType === movie.media_type;
+    })
 
     return (
         // bg-cover scales the image up to fill the whole card (cropping instead of shrinking);
@@ -54,10 +66,40 @@ export default function HeaderCollection({ movie, isActive }) {
                         <Play className="h-5 w-5" />
                         Watch Now
                     </button>
-                    <button type="button" className="flex items-center gap-x-2 rounded bg-white/20 px-5 py-2 font-semibold text-white hover:bg-white/30 transition-colors">
-                        <Plus className="h-5 w-5" />
-                        Add to List
-                    </button>
+
+                    {
+                        !favored ? (
+                            
+                            <button 
+                                type="button" 
+                                className="flex items-center gap-x-2 rounded bg-white/20 px-5 py-2 font-semibold text-white hover:bg-white/30 transition-colors"
+                                onClick={() => {
+                                    if(isLoggedIn) {
+                                        addFavorite(movie.id, movie.media_type);
+                                    } else {
+                                        navigate('/login');
+                                    }
+                                }}
+                            >
+                                <Plus className="h-5 w-5" />
+                                Add to List
+                            </button>
+                        
+                    ) : (
+                            <button 
+                                type="button" 
+                                className="flex items-center gap-x-2 rounded bg-white/20 px-5 py-2 font-semibold text-white hover:bg-white/30 transition-colors"
+                                onClick={() => {
+                                    removeFavorite(movie.id, movie.media_type);
+                                }}
+                            >
+                               
+                                <Check className="h-5 w-5"/>
+                                <span>Remove from the list</span>
+                            </button>
+                        )
+                    }
+
                 </div>
             </div>
         </div>

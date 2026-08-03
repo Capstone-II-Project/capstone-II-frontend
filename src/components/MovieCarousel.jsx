@@ -83,6 +83,21 @@ export default function MovieCarousel({ endpoint, type, title, customPath, tvCus
                         fetch(`https://api.themoviedb.org/3/trending/movie/day?api_key=${key}&page=1`),
                         fetch(`https://api.themoviedb.org/3/trending/tv/day?api_key=${key}&page=2`)
                     ])
+                } else if (title === "Top Searches") {
+                    // trending/all already mixes movies and tv together, each tagged
+                    // with its own correct media_type - unlike the other branches, we
+                    // don't need two different endpoints, just two pages of this one.
+                    const page1 = Math.floor(Math.random() * 5) + 1;
+                    let page2 = Math.floor(Math.random() * 5) + 1;
+
+                    while (page2 === page1) {
+                        page2 = Math.floor(Math.random() * 5) + 1;
+                    }
+
+                    [response1, response2] = await Promise.all([
+                        fetch(`https://api.themoviedb.org/3/trending/all/day?api_key=${key}&page=${page1}`),
+                        fetch(`https://api.themoviedb.org/3/trending/all/day?api_key=${key}&page=${page2}`)
+                    ])
                 } else {
                     [response1, response2] = await Promise.all([
                         fetch(`https://api.themoviedb.org/3/${type || `movie`}/${endpoint}?api_key=${key}&page=1`),
@@ -111,7 +126,11 @@ export default function MovieCarousel({ endpoint, type, title, customPath, tvCus
 
                 const combined = [];
 
-                if (type === undefined) {
+                if (title === "Top Searches") {
+                    // Each item already has its own correct media_type from
+                    // trending/all - don't overwrite it like the branches below do.
+                    combined.push(...data1.results, ...data2.results);
+                } else if (type === undefined) {
                     const beforeCombining1 = data1.results.map((singlMovie) => {
                         return {
                             ...singlMovie,

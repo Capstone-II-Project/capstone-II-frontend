@@ -32,7 +32,7 @@ export default function MovieCard({ movie, index, setIsActiveIndex, isActiveInde
             </button>
 
             {
-                (isActiveIndex === index) && <CardButtons cardId={movie.id} type={movie.media_type}/>
+                (isActiveIndex === index) && <CardButtons cardId={movie.id} type={movie.media_type} setIsActiveIndex={setIsActiveIndex} />
             }
         </div>
     )

@@ -6,6 +6,8 @@ import Home from './pages/Home';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
 import MovieDetails from './pages/MovieDetails';
+import MyStuff from './pages/MyStuff';
+import Search from './pages/Search';
 
 function App() {
 
@@ -17,6 +19,8 @@ function App() {
           <Route path='signUp' element={<Signup />}/>
           <Route path='movie/:id' element={<MovieDetails type="movie"/>}/>
           <Route path='tv/:id' element={<MovieDetails type="tv" />}/>
+          <Route path='mystuff' element={<MyStuff />}/>
+          <Route path='search' element={<Search />}/>
         </Route>
       </Routes>
   )

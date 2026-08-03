@@ -21,6 +21,13 @@ export default function Navbar() {
     // .../api, so strip that off to get the backend's actual origin.
     const backendOrigin = import.meta.env.VITE_API_URL.replace(/\/api\/?$/, "");
 
+
+    const navLinkClass = ({ isActive }) => {
+        return isActive
+            ? "text-white transition-colors"
+            : "text-gray-400 hover:text-white transition-colors";
+    };
+
     const flippingHandler = () => {
         setFlipped((prevFlipped) => !prevFlipped);
     }
@@ -55,19 +62,27 @@ export default function Navbar() {
                     </div>
 
                     <div className="flex items-center gap-4 mr-15">
-                        <button type="button" className="-mt-2 text-gray-400 hover:text-white transition-colors">
+                        <button
+                            type="button"
+                            onClick={() => navigate('/search')}
+                            className="-mt-2 text-gray-400 hover:text-white transition-colors"
+                        >
                             <Search className="h-8 w-8" />
                         </button>
 
-                        <button type="button" className="-mt-2 text-gray-400 hover:text-white transition-colors">
-                            <Bookmark className="h-8 w-8" />
-                        </button>
+                        <NavLink to="/mystuff" className={navLinkClass}>
+                            {({ isActive }) => (
+                                <button type="button" className="-mt-2">
+                                    <Bookmark className="h-8 w-8" fill={isActive ? "currentColor" : "none"} />
+                                </button>
+                            )}
+                        </NavLink>
 
 
                         <div
-                           className="relative"
-                           onMouseEnter={() => setDropDownOpen(true)}
-                           onMouseLeave={() => setDropDownOpen(false)}
+                            className="relative"
+                            onMouseEnter={() => setDropDownOpen(true)}
+                            onMouseLeave={() => setDropDownOpen(false)}
                         >
                             <div className={`relative h-8 w-8 rounded-full overflow-hidden border-2 border-white/70 shadow-cyan-950 shadow-xl -mt-2 ${isLoggedIn && user?.avatarUrl ? "" : "bg-amber-400"
                                 }`}>
